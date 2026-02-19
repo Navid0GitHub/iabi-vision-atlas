@@ -3,148 +3,145 @@
 
 ---
 
-## مقدمه / Introduction
+## Introduction
 
-در این گزارش، سه بخش اصلی فاز ۱ پروژه بررسی شده‌اند:
+This report presents the three main parts of Phase 1:
+
 1. **K-Means Segmentation**
 2. **Region Growing Segmentation**
 3. **SLIC Superpixel Segmentation**
 
-هدف این گزارش این است که روند پیاده‌سازی، تنظیمات کلیدی، و تحلیل نتایج هر بخش را به‌صورت مرحله‌به‌مرحله و قابل فهم ارائه کند.
+The objective is to provide a clear, step-by-step explanation of implementation details, major parameter settings, and practical findings for each method.
 
 ---
 
-## ۱. نمای کلی پروژه / Project Overview
+## 1. Project Overview
 
-در این فاز، سه رویکرد متفاوت برای بخش‌بندی تصاویر پزشکی استفاده شده است:
+Phase 1 uses three different segmentation approaches:
 
-1. **K-Means**: خوشه‌بندی پیکسل‌ها بر اساس شباهت رنگی
-2. **Region Growing**: رشد یک ناحیه از نقطه بذر با معیار شباهت
-3. **SLIC**: تولید ابرپیکسل با درنظرگرفتن همزمان رنگ و موقعیت مکانی
+1. **K-Means**: pixel clustering based on similarity
+2. **Region Growing**: expansion of a region from a seed point
+3. **SLIC**: superpixel generation using color and spatial information
 
-این سه روش از نظر ایده، ورودی، و نوع خروجی متفاوت هستند و در کنار هم دید خوبی از روش‌های کلاسیک بخش‌بندی ارائه می‌دهند.
+These methods differ in assumptions, inputs, and outputs, and together they provide a strong baseline understanding of classical image segmentation.
 
 ---
 
-## ۲. بخش اول: K-Means / Part 1: K-Means Segmentation
+## 2. Part 1: K-Means Segmentation
 
-### ۲.۱. ایده اصلی / Main Idea
+### 2.1 Main Idea
 
-K-Means یک روش **بدون نظارت (Unsupervised)** است که پیکسل‌ها را به `k` خوشه تقسیم می‌کند.  
-در این پروژه، این الگوریتم **از صفر** پیاده‌سازی شده و از پیاده‌سازی آماده کتابخانه‌ای استفاده نشده است.
+K-Means is an **unsupervised** algorithm that partitions pixels into `k` clusters.
+In this project, the algorithm was implemented from scratch.
 
-### ۲.۲. مراحل اجرا / Pipeline
+### 2.2 Pipeline
 
-1. بارگذاری تصویر `TCruzi1.png`
-2. تبدیل BGR به RGB
-3. اعمال Gaussian Blur برای کاهش نویز
-4. اجرای K-Means برای مقادیر مختلف `k`
-5. مقایسه خروجی‌ها، جدول نتایج، و تحلیل Elbow (SSE)
+1. Load `TCruzi1.png`
+2. Convert image from BGR to RGB
+3. Apply Gaussian blur to reduce noise
+4. Run K-Means for multiple values of `k`
+5. Compare segmentation outputs and elbow behavior (SSE trend)
 
-### ۲.۳. تنظیمات / Settings
+### 2.3 Settings
 
 - `k = 2, 3, 4, 10, 20`
-- شرط توقف بر اساس تغییر مراکز خوشه‌ها
-- استفاده از seed ثابت برای بازتولیدپذیری
+- Convergence criterion based on centroid change
+- Fixed random seed for reproducibility
 
-### تحلیل بخش اول / Part 1 Analysis
+### Part 1 Analysis
 
-**مشاهدات**:
-
-1. برای `k` کوچک (مثل 2)، تصویر ساده می‌شود و بعضی ساختارها با هم ادغام می‌شوند.
-2. برای `k` متوسط (3 یا 4)، تعادل خوبی بین سادگی و حفظ جزئیات ایجاد می‌شود.
-3. برای `k` بزرگ (مثل 20)، تصویر بیش‌ازحد خرد می‌شود (over-segmentation).
-4. افزایش `k` معمولاً هزینه محاسباتی را بیشتر می‌کند.
+1. Small `k` (for example 2) over-simplifies the image and merges structures.
+2. Medium `k` (3 or 4) gives a better balance between simplicity and detail.
+3. Large `k` (for example 20) causes over-segmentation.
+4. Larger `k` generally increases computation cost.
 
 ---
 
-## ۳. بخش دوم: Region Growing / Part 2: Region Growing Segmentation
+## 3. Part 2: Region Growing Segmentation
 
-### ۳.۱. ایده اصلی / Main Idea
+### 3.1 Main Idea
 
-Region Growing از یک **seed** شروع می‌کند و با جستجوی **BFS**، پیکسل‌های مشابه را به ناحیه اضافه می‌کند.  
-معیار شباهت در این پروژه فاصله `L1` بین پیکسل و بذر اصلی است.
+Region Growing starts from a **seed** and expands by visiting neighboring pixels with **BFS**.
+Similarity is measured by `L1` distance to the reference seed value.
 
-### ۳.۲. مراحل اجرا / Pipeline
+### 3.2 Pipeline
 
-1. انتخاب seed
-2. اضافه کردن seed به صف BFS
-3. بررسی همسایه‌های ۴-جهته
-4. افزودن پیکسل‌های مشابه به ناحیه
-5. تولید نقشه ناحیه (`R`) و تحلیل نتیجه
+1. Select seed point
+2. Add seed to BFS queue
+3. Explore 4-connected neighbors
+4. Add similar pixels to the region
+5. Build the region mask and inspect the result
 
-### ۳.۳. تنظیمات / Settings
+### 3.3 Settings
 
-- تصویر `TCruzi1.png` با seedهای انتخاب‌شده از ناحیه mask
-- تصویر `mri_brain.png` با seedهای بازه `(100, 200)`
-- آستانه شباهت (`threshold`) برابر 10
+- `TCruzi1.png` with selected seed points
+- `mri_brain.png` with seed range `(100, 200)`
+- Similarity threshold: `10`
 
-### تحلیل بخش دوم / Part 2 Analysis
+### Part 2 Analysis
 
-**مشاهدات**:
-
-1. خروجی به محل seed بسیار حساس است.
-2. انتخاب آستانه مناسب برای کنترل رشد ناحیه ضروری است.
-3. در تصویر MRI (تک‌کانالی)، شباهت فقط بر اساس شدت پیکسل سنجیده می‌شود.
-4. این روش برای نواحی همگن مناسب است، اما کل تصویر را به چند کلاس مجزا تقسیم نمی‌کند.
+1. Output is highly sensitive to seed location.
+2. Threshold selection is critical for controlled region expansion.
+3. For MRI grayscale images, similarity is intensity-based.
+4. Region Growing is strong for target-region extraction, but not ideal for full multi-class segmentation.
 
 ---
 
-## ۴. بخش سوم: SLIC / Part 3: SLIC Superpixel Segmentation
+## 4. Part 3: SLIC Superpixel Segmentation
 
-### ۴.۱. ایده اصلی / Main Idea
+### 4.1 Main Idea
 
-SLIC یک روش تولید ابرپیکسل است که K-Means را در فضای ۵ بعدی (مکان + رنگ) اجرا می‌کند.  
-در این بخش از تابع `slic()` در `skimage` استفاده شده است.
+SLIC generates superpixels by clustering in joint color-spatial space.
+In this phase, `slic()` from `skimage` is used.
 
-### ۴.۲. مراحل اجرا / Pipeline
+### 4.2 Pipeline
 
-1. بارگذاری تصاویر CT (`CT001_146.png` و `CT001_112.png`)
-2. اجرای SLIC با `n_segments` مختلف
-3. بررسی اثر `compactness`
-4. مقایسه نتایج دو تصویر
+1. Load CT images (`CT001_146.png`, `CT001_112.png`)
+2. Run SLIC with different `n_segments`
+3. Study the effect of `compactness`
+4. Compare output quality across both images
 
-### ۴.۳. تنظیمات / Settings
+### 4.3 Settings
 
 - `n_segments = 50, 100, 200, 500`
-- بررسی `compactness` کم و زیاد
+- Multiple `compactness` values
 
-### تحلیل بخش سوم / Part 3 Analysis
+### Part 3 Analysis
 
-**مشاهدات**:
-
-1. با افزایش `n_segments`، جزئیات بیشتر حفظ می‌شود.
-2. `compactness` کم مرزهای طبیعی را بهتر دنبال می‌کند.
-3. `compactness` زیاد ابرپیکسل‌های منظم‌تر اما کمتر منطبق با لبه‌های واقعی می‌دهد.
-4. SLIC برای پیش‌بخش‌بندی و کاهش پیچیدگی مراحل بعدی بسیار کاربردی است.
+1. Increasing `n_segments` preserves finer detail.
+2. Lower `compactness` follows natural boundaries better.
+3. Higher `compactness` yields cleaner shapes but can miss true edges.
+4. SLIC is effective as a preprocessing step for downstream pipelines.
 
 ---
 
-## ۵. مقایسه نهایی روش‌ها / Final Method Comparison
+## 5. Final Method Comparison
 
-| روش | نوع رویکرد | وابستگی اصلی | خروجی |
+| Method | Approach Type | Main Dependency | Output |
 |---|---|---|---|
-| K-Means | خوشه‌بندی سراسری | انتخاب `k` و initialization | تصویر خوشه‌بندی‌شده با `k` کلاس |
-| Region Growing | رشد ناحیه از seed | seed و threshold | یک ناحیه همگن از تصویر |
-| SLIC | ابرپیکسل مبتنی بر رنگ+مکان | `n_segments` و `compactness` | برچسب ابرپیکسل‌های پیوسته |
+| K-Means | Global clustering | `k` and initialization | `k`-class clustered image |
+| Region Growing | Seed-based expansion | seed and threshold | homogeneous target region |
+| SLIC | Color-spatial superpixels | `n_segments` and `compactness` | connected superpixel labels |
 
-**جمع‌بندی مقایسه‌ای کوتاه**:
+### Short Comparison Summary
 
-1. K-Means برای تقسیم کلی تصویر به کلاس‌های رنگی مناسب است.
-2. Region Growing برای استخراج ناحیه هدف از seed مناسب است.
-3. SLIC برای تولید واحدهای محلی معنادار قبل از پردازش‌های پیشرفته مناسب است.
+1. K-Means is effective for global class-style partitioning.
+2. Region Growing is effective for targeted extraction from seeds.
+3. SLIC is effective for generating meaningful local units before advanced processing.
 
 ---
 
-## ۶. جمع‌بندی / Conclusion
+## 6. Conclusion
 
-در این فاز:
-1. ✅ سه روش مهم بخش‌بندی تصویر بررسی و اجرا شدند
-2. ✅ تفاوت مفهومی و عملکردی هر روش تحلیل شد
-3. ✅ نقاط قوت و محدودیت‌های هر روش مشخص شدند
-4. ✅ یک دید مقایسه‌ای کاربردی برای انتخاب روش مناسب ارائه شد
+Phase 1 delivered:
 
-**نکات کلیدی**:
-- هیچ روش واحدی برای همه تصاویر بهترین نیست
-- تنظیم پارامترها نقش تعیین‌کننده در کیفیت خروجی دارد
-- ترکیب این روش‌ها می‌تواند پایه خوبی برای سیستم‌های پیشرفته‌تر بخش‌بندی پزشکی باشد
+1. Implementation and evaluation of three important segmentation methods
+2. Clear functional and conceptual comparisons
+3. Identification of strengths and limitations of each method
+4. A practical foundation for selecting methods in biomedical image workflows
+
+### Key Takeaways
+
+- No single segmentation method is best for all images.
+- Parameter tuning strongly impacts result quality.
+- Combining classical methods can provide strong preprocessing for more advanced models.

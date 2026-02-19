@@ -1,72 +1,72 @@
-# Phase 2 - توضیح کامل پروژه
+# Phase 2 - Full Project Explanation
 
-اینجا از فاز کلاسیک عبور کردیم و رفتیم روی شبکه عصبی. تمرکز فاز ۲ این بود که روی دیتاست `MNIST` هم **MLP** رو دقیق تیون کنیم هم **CNN** رو با چند انتخاب معماری و activation مقایسه کنیم.
+Phase 2 moves from classical methods to neural networks. The core objective is to evaluate both **MLP** and **CNN** models on `MNIST` with structured experiments and clear comparisons.
 
-## 1) آماده‌سازی داده
+## 1) Data Preparation
 
-- دیتاست MNIST دانلود و verify شد.
-- پیکسل‌ها normalize شدند.
-- برای MLP، تصویرها flatten شدند (`28x28 -> 784`).
-- برای CNN، شکل ورودی به `28x28x1` تبدیل شد.
+- Downloaded and verified MNIST files
+- Normalized pixel values
+- Flattened images for MLP (`28x28 -> 784`)
+- Reshaped tensors for CNN (`28x28x1`)
 
-## 2) بخش MLP (Part 2.1)
+## 2) MLP Section (Part 2.1)
 
-### مسیر آزمایش
+### Experiment path
 
-این موارد یکی‌یکی تست شد:
+The following variables were tested step by step:
 
-1. اثر weight initialization
-2. اثر batch size
-3. اثر hidden units با 5-fold cross-validation
-4. اثر learning rate
-5. اثر regularization (L2)
-6. early stopping
+1. Weight initialization
+2. Batch size
+3. Hidden layer size using 5-fold cross-validation
+4. Learning rate
+5. L2 regularization
+6. Early stopping
 
-### خروجی کلیدی
+### Key outcomes
 
-- بهترین hidden units: **1000**
-- بهترین L2: **0**
-- دقت تست مدل بهترین hidden: **90.45%**
-- دقت تست مدل بهترین L2: **90.45%**
-- دقت تست مدل early stopping: **92.50%**
+- Best hidden units: **1000**
+- Best L2 value: **0**
+- Test accuracy (best hidden model): **90.45%**
+- Test accuracy (best L2 model): **90.45%**
+- Test accuracy (early stopping model): **92.50%**
 
-برداشت مهم: MLP خیلی به تنظیمات اولیه حساس بود و بدون تیون مناسب، نوسان validation زیاد می‌شد.
+Main observation: MLP performance is sensitive to initialization and tuning, and validation curves become more stable after better hyperparameter control.
 
-## 3) بخش CNN (Part 2.2)
+## 3) CNN Section (Part 2.2)
 
-### مسیر آزمایش
+### Experiment path
 
-1. مدل baseline (Table-1 style) با kernel `5x5`, ReLU, Adam
-2. مقایسه activation ها: `ReLU`, `Tanh`, `Sigmoid`
-3. مقایسه معماری Table-1 با معماری جایگزین (Table-2 style)
-4. تحلیل trade-off بین accuracy و complexity
+1. Baseline model (Table-1 style) with `5x5` kernels, ReLU, and Adam
+2. Activation comparison: `ReLU`, `Tanh`, `Sigmoid`
+3. Architecture comparison: Table-1 vs Table-2 style
+4. Complexity and accuracy trade-off analysis
 
-### خروجی کلیدی
+### Key outcomes
 
-- دقت تست baseline: **97.73%**
-- دقت تست معماری جایگزین: **98.12%**
-- پارامترهای baseline: **1,663,370**
-- پارامترهای معماری جایگزین: **1,676,266**
+- Baseline test accuracy: **97.73%**
+- Alternative architecture test accuracy: **98.12%**
+- Baseline parameters: **1,663,370**
+- Alternative architecture parameters: **1,676,266**
 
-برداشت مهم: معماری جایگزین کمی هزینه پارامتری بیشتری داد ولی دقت نهایی بهتر شد.
+Main observation: the alternative architecture slightly increases complexity but improves final accuracy.
 
-## 4) مستندسازی اجرای Colab (Part 2.3)
+## 4) Colab Execution Documentation (Part 2.3)
 
-- کل روند اجرا مرحله‌به‌مرحله ثبت شده.
-- `52` اسکرین‌شات زمانی داخل `phase-2/colab-screenshots` موجود است.
-- برای هر مرحله توضیح داده شده:
-  - چه کاری انجام شده
-  - چرا مهمه
-  - خروجی چطور خوانده می‌شود
-  - قدم بعدی چیست
+- The execution process is documented step by step
+- `52` chronological screenshots are included in `phase-2/colab-screenshots`
+- Each stage explains:
+  - what is happening
+  - why it matters
+  - how to read the output
+  - how it links to the next step
 
-## فایل‌های مهم فاز ۲
+## Important Phase 2 Files
 
-- Notebook اصلی: `phase-2/notebooks/Project_Phase2_JN.ipynb`
-- نمودارها و خروجی‌ها: `phase-2/outputs`
-- گزارش Word کامل: `phase-2/report/Project_Phase2_Report.docx`
-- تصاویر روند اجرا: `phase-2/colab-screenshots`
+- Main notebook: `phase-2/notebooks/Project_Phase2_JN.ipynb`
+- Output charts and figures: `phase-2/outputs`
+- Final Word report: `phase-2/report/Project_Phase2_Report.docx`
+- Colab screenshot log: `phase-2/colab-screenshots`
 
-## حرف آخر فاز ۲
+## Phase 2 Takeaway
 
-فاز ۲ نشان داد که با تیون درست، MLP می‌تواند خوب عمل کند، ولی CNN برای داده تصویری به‌صورت طبیعی عملکرد قوی‌تر و پایدارتر می‌دهد. انتخاب نهایی هم باید توازن بین **دقت** و **هزینه محاسباتی** را نگه دارد.
+Phase 2 confirms that tuned MLP models can perform well, but CNNs remain stronger and more stable for image classification, especially when spatial patterns matter.

@@ -1,72 +1,72 @@
-# Phase 1 - توضیح کامل پروژه
+# Phase 1 - Full Project Explanation
 
-ببین، تو فاز ۱ هدف اصلی این بود که سه مدل کلاسیک بخش‌بندی تصویر پزشکی رو هم **پیاده‌سازی** کنیم هم **مقایسه**:
+Phase 1 focuses on implementing and comparing three classical medical image segmentation methods:
 
 1. `K-Means`
 2. `Region Growing`
 3. `SLIC Superpixel`
 
-ایده این فاز این بود که بفهمیم هر روش کجا جواب می‌دهد، کجا می‌ریزد به هم، و تنظیم پارامترها چقدر روی کیفیت نهایی اثر دارد.
+The main goal was to understand where each method performs well, where it fails, and how parameter tuning affects final segmentation quality.
 
 ## 1) K-Means Segmentation
 
-### کاری که انجام شد
+### What was implemented
 
-- تصویر `TCruzi1.png` لود شد.
-- RGB conversion انجام شد.
-- برای کاهش نویز Gaussian Blur اعمال شد.
-- K-Means از صفر اجرا شد (نه نسخه آماده کتابخانه).
-- برای `k = 2, 3, 4, 10, 20` خروجی‌ها مقایسه شدند.
+- Loaded `TCruzi1.png`
+- Converted color space from BGR to RGB
+- Applied Gaussian blur for noise reduction
+- Implemented K-Means from scratch (not a built-in clustering call)
+- Compared outputs for `k = 2, 3, 4, 10, 20`
 
-### برداشت عملی
+### Practical findings
 
-- `k` کم: تصویر خیلی ساده می‌شود و جزئیات مهم merge می‌شوند.
-- `k` متوسط (خصوصا 3 و 4): توازن خوبی بین سادگی و حفظ ساختار می‌دهد.
-- `k` زیاد (مثلا 20): over-segmentation اتفاق می‌افتد.
+- Small `k` over-simplifies the image and merges meaningful structures
+- Medium `k` (especially 3 and 4) gives a better balance
+- Large `k` (for example 20) leads to over-segmentation
 
 ## 2) Region Growing Segmentation
 
-### کاری که انجام شد
+### What was implemented
 
-- رشد ناحیه با `BFS` از روی seed پیاده‌سازی شد.
-- شباهت با فاصله `L1` سنجیده شد.
-- هم روی `TCruzi1.png` و هم MRI (`mri_brain.png`) تست انجام شد.
-- threshold پایه روی 10 تنظیم شد.
+- Implemented BFS-based region growing from a seed point
+- Used `L1` distance as the similarity criterion
+- Tested on both `TCruzi1.png` and `mri_brain.png`
+- Used threshold value 10 as the baseline setting
 
-### برداشت عملی
+### Practical findings
 
-- مدل به seed شدیدا حساس است.
-- threshold کم، ناحیه را خیلی محدود می‌کند.
-- threshold زیاد، ناحیه را بی‌دقت گسترش می‌دهد.
-- برای استخراج ناحیه هدف عالی است ولی برای class بندی کل تصویر روش ایده‌آل نیست.
+- The method is highly sensitive to seed selection
+- Low threshold under-segments
+- High threshold over-expands the region
+- Strong for target-region extraction, but not ideal for full multi-class image partitioning
 
 ## 3) SLIC Superpixel
 
-### کاری که انجام شد
+### What was implemented
 
-- روی تصاویر CT (`CT001_146.png` و `CT001_112.png`) اجرا شد.
-- `n_segments` برای مقادیر 50، 100، 200 و 500 تست شد.
-- اثر `compactness` کم و زیاد بررسی شد.
+- Applied SLIC on CT images (`CT001_146.png`, `CT001_112.png`)
+- Tested `n_segments` values: 50, 100, 200, 500
+- Evaluated low and high `compactness` settings
 
-### برداشت عملی
+### Practical findings
 
-- با افزایش `n_segments`، جزئیات بیشتر نگه داشته می‌شود.
-- `compactness` پایین مرز طبیعی بافت را بهتر دنبال می‌کند.
-- `compactness` بالا ابرپیکسل‌ها را منظم‌تر می‌کند ولی گاهی دقت مرزی می‌افتد.
+- Higher `n_segments` preserves more local detail
+- Lower `compactness` follows natural boundaries better
+- Higher `compactness` creates cleaner shapes but may miss true edges
 
-## مقایسه جمع‌بندی
+## Final Comparison
 
-- `K-Means`: مناسب تقسیم سراسری تصویر به کلاس‌های رنگی.
-- `Region Growing`: مناسب استخراج هدفمند از seed.
-- `SLIC`: مناسب پیش‌پردازش و تولید واحدهای محلی قبل از مراحل پیشرفته‌تر.
+- `K-Means`: good for global color/intensity partitioning
+- `Region Growing`: good for targeted extraction from seeds
+- `SLIC`: good as a preprocessing step for downstream analysis
 
-## فایل‌های مهم فاز ۱
+## Important Phase 1 Files
 
-- Notebook ها: `phase-1/notebooks`
-- خروجی تصاویر: `phase-1/outputs`
-- گزارش متنی: `phase-1/report/PHASE1_Project_Report.md`
-- گزارش Word: `phase-1/report/Project_Report_Complete.docx`
+- Notebooks: `phase-1/notebooks`
+- Output images: `phase-1/outputs`
+- Markdown report: `phase-1/report/PHASE1_Project_Report.md`
+- Word report: `phase-1/report/Project_Report_Complete.docx`
 
-## حرف آخر فاز ۱
+## Phase 1 Takeaway
 
-این فاز عملا پایه‌ی فاز ۲ شد؛ یعنی اول با روش‌های کلاسیک درک خوبی از segmentation گرفتیم، بعد رفتیم سمت مدل‌های یادگیری عمیق برای طبقه‌بندی دقیق‌تر.
+Phase 1 established a strong classical segmentation baseline, which directly supports and motivates the deep learning workflow in Phase 2.

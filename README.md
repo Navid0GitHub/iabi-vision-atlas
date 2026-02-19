@@ -1,66 +1,65 @@
 # IABI Vision Atlas
 
-این ریپو نسخه تمیز و یکپارچه پروژه درس **Intelligent Analysis of Biomedical Images** هست که هر دو فاز را کنار هم نگه می‌دارد:
+This repository is a clean, unified version of the **Intelligent Analysis of Biomedical Images** course project, including both phases:
 
-- `Phase 1`: Classical Image Segmentation (K-Means, Region Growing, SLIC)
-- `Phase 2`: Deep Learning on MNIST (MLP, CNN + تحلیل هایپرپارامتر)
+- `Phase 1`: Classical image segmentation (K-Means, Region Growing, SLIC)
+- `Phase 2`: Deep learning on MNIST (MLP and CNN with hyperparameter analysis)
 
-## ساختار پروژه
+## Project Structure
 
 ```text
 iabi-vision-atlas/
-├── phase-1/
-│   ├── code/
-│   ├── notebooks/
-│   ├── outputs/
-│   └── report/
-├── phase-2/
-│   ├── notebooks/
-│   ├── outputs/
-│   ├── report/
-│   └── colab-screenshots/
-└── projects/
-    ├── phase-1.md
-    └── phase-2.md
+|-- phase-1/
+|   |-- code/
+|   |-- notebooks/
+|   |-- outputs/
+|   `-- report/
+|-- phase-2/
+|   |-- notebooks/
+|   |-- outputs/
+|   |-- report/
+|   `-- colab-screenshots/
+`-- projects/
+    |-- phase-1.md
+    `-- phase-2.md
 ```
 
-## خلاصه سریع فازها
+## Phase Overview
 
-### فاز ۱ (Segmentation)
+### Phase 1 (Segmentation)
 
-- پیاده‌سازی و تحلیل **K-Means** برای `k` های مختلف
-- پیاده‌سازی **Region Growing** با seed و threshold
-- اجرای **SLIC Superpixels** و بررسی اثر `n_segments` و `compactness`
-- گزارش کامل: `phase-1/report/PHASE1_Project_Report.md`
+- K-Means implementation and analysis across multiple `k` values
+- Region Growing segmentation with seed and threshold sensitivity analysis
+- SLIC superpixel generation with `n_segments` and `compactness` comparisons
+- Full report: `phase-1/report/PHASE1_Project_Report.md`
 
-### فاز ۲ (MLP + CNN)
+### Phase 2 (MLP + CNN)
 
-- آموزش MLP با تحلیل:
-  - وزن اولیه
+- MLP experiments:
+  - weight initialization
   - batch size
-  - تعداد نورون hidden
+  - hidden layer width
   - learning rate
-  - regularization (L2) + early stopping
-- آموزش CNN baseline و مقایسه:
-  - activation function
-  - معماری Table-1 vs Table-2
-- خروجی‌ها و نمودارها: `phase-2/outputs`
-- گزارش نهایی: `phase-2/report/Project_Phase2_Report.docx`
-- مستند اجرای Colab: `phase-2/colab-screenshots` (52 تصویر)
+  - L2 regularization and early stopping
+- CNN experiments:
+  - activation function comparison
+  - architecture comparison (Table-1 vs Table-2 style)
+- Output figures: `phase-2/outputs`
+- Final report: `phase-2/report/Project_Phase2_Report.docx`
+- Colab execution evidence: `phase-2/colab-screenshots` (52 screenshots)
 
-## مسیر مطالعه پیشنهادی
+## Suggested Reading Path
 
-1. اول `projects/phase-1.md` را بخوان.
-2. بعد `projects/phase-2.md` را بخوان.
-3. برای جزئیات کامل، وارد notebook ها و report های هر فاز شو.
+1. Start with `projects/phase-1.md`.
+2. Continue with `projects/phase-2.md`.
+3. Use notebooks and reports in each phase for full implementation details.
 
-## نتایج کلیدی
+## Key Results
 
-- بهترین دقت تست MLP با early stopping: **92.50%**
-- دقت تست CNN baseline: **97.73%**
-- دقت تست CNN معماری جایگزین: **98.12%**
+- Best MLP test accuracy (early stopping): **92.50%**
+- CNN baseline test accuracy: **97.73%**
+- CNN alternative architecture test accuracy: **98.12%**
 
-## نویسنده
+## Author
 
 - Navid Bagherian
-- Student ID: 220701044

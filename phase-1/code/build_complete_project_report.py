@@ -401,7 +401,6 @@ def build_docx(
     add_text_paragraph(doc, "Submitted by:", size=14, bold=True, align=WD_PARAGRAPH_ALIGNMENT.CENTER)
     add_text_paragraph(doc, "Navid Bagherian", size=14, align=WD_PARAGRAPH_ALIGNMENT.CENTER)
     add_text_paragraph(doc, "", size=14, align=WD_PARAGRAPH_ALIGNMENT.CENTER)
-    add_text_paragraph(doc, "Student ID:220701044", size=14, bold=True, align=WD_PARAGRAPH_ALIGNMENT.CENTER)
     for _ in range(7):
         add_text_paragraph(doc, "", size=14, align=WD_PARAGRAPH_ALIGNMENT.CENTER)
     today = dt.date.today()
